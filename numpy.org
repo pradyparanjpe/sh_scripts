@@ -1,6 +1,6 @@
 #+SETUPFILE: headers.org
 #+TITLE: numpy
-#+PROPERTY: header-args :tangle pss/bin/numpy
+#+PROPERTY: header-args :tangle pss/bin/numpy :exports none
 
 * NAME
 numpy - launch (i)python with numpy pre-imported
@@ -39,7 +39,7 @@ the interpreter exits.
   #!/usr/bin/env sh
   # -*- coding: utf-8; mode: shell-script -*-
   #
-  # Copyright 2021, 2022 Pradyumna Paranjape
+  # Copyright 2020-2023 Pradyumna Paranjape
   # This file is part of Prady_sh_scripts.
   #
   # Prady_sh_scripts is free software: you can redistribute it and/or modify

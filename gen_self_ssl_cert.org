@@ -1,6 +1,6 @@
 #+SETUPFILE: headers.org
 #+TITLE: gen_self_ssl_cert
-#+PROPERTY: header-args :tangle pss/bin/gen_self_ssl_cert
+#+PROPERTY: header-args :tangle pss/bin/gen_self_ssl_cert :exports none
 
 * NAME
 gen_self_ssl_cert.sh Generate SSL certificate key-pairs
@@ -39,7 +39,7 @@ SSL_ROOT                    Root for keys [ default: =${PWD}= ]
 #+begin_src sh :shebang #!/usr/bin/env sh
   # -*- coding: utf-8; mode: shell-script; -*-
   #
-  # Copyright 2020-2022 Pradyumna Paranjape
+  # Copyright 2020-2023 Pradyumna Paranjape
   #
   # This file is part of Prady_sh_scripts.
   # Prady_sh_scripts is free software: you can redistribute it and/or modify

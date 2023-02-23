@@ -1,6 +1,6 @@
 #+SETUPFILE: headers.org
 #+TITLE: openvpn
-#+PROPERTY: header-args :tangle pss/bin/openvpn
+#+PROPERTY: header-args :tangle pss/bin/openvpn :exports none
 
 * NAME
 openvpn - Move OBJECT from SOURCE to DESTIN and leave a soft link at SOURCE
@@ -29,7 +29,7 @@ REMOTE              remote host to connect
 #+begin_src sh :shebang #!/usr/bin/env sh
   # -*- coding: utf-8; mode: shell-script; -*-
   #
-  # Copyright 2020-2022 Pradyumna Paranjape
+  # Copyright 2020-2023 Pradyumna Paranjape
   #
   # This file is part of Prady_sh_scripts.
   #

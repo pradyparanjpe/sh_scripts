@@ -1,6 +1,6 @@
 #+SETUPFILE: headers.org
 #+TITLE: startup-analysis
-#+PROPERTY: header-args :tangle pss/bin/startup-analysis
+#+PROPERTY: header-args :tangle pss/bin/startup-analysis :exports none
 
 * NAME
 startup-analysis - =systemd-analyze= after each startup.
@@ -22,7 +22,7 @@ Parent directory to store image.
 #+begin_src sh :shebang #!/usr/bin/env sh
   # -*- coding:utf-8; mode:shell-script -*-
   #
-  # Copyright 2020-2022 Pradyumna Paranjape
+  # Copyright 2020-2023 Pradyumna Paranjape
   #
   # This file is part of Prady_sh_scripts.
   # Prady_sh_scripts is free software: you can redistribute it and/or modify

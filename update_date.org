@@ -1,6 +1,6 @@
 #+SETUPFILE: headers.org
 #+TITLE: update_date
-#+PROPERTY: header-args :tangle pss/bin/update_date
+#+PROPERTY: header-args :tangle pss/bin/update_date :exports none
 
 * NAME
 update_date - Retreive current date and optionally, set current date.
@@ -36,7 +36,7 @@ SOURCE                      source domain [default: [[https://gnu.org]] ]
 #+begin_src sh :shebang #!/usr/bin/env sh
   # -*- coding: utf-8; mode: shell-script; -*-
   #
-  # Copyright 2020-2022 Pradyumna Paranjape
+  # Copyright 2020-2023 Pradyumna Paranjape
   #
   # This file is part of Prady_sh_scripts.
   # Prady_sh_scripts is free software: you can redistribute it and/or modify

@@ -25,7 +25,7 @@ Useful (according to me) shell-scripts
 prady_sh_scripts - useful shell scripts written by Pradyumna Paranjape.
 
 * Copyright
-  Copyright 2020-2022 Pradyumna Paranjape
+  Copyright 2020-2023 Pradyumna Paranjape
 
 * License (GNU GPLv3)
   This file is part of Prady_sh_scripts.
@@ -48,7 +48,7 @@ prady_sh_scripts - useful shell scripts written by Pradyumna Paranjape.
 
 * Configuration
   Variable values may be set manually in
-  =${XDG_CONFIG_HOME:-${HOME/.config}}/sh_scripts/config.sh=.
+  =${XDG_CONFIG_HOME:-${HOME}/.config}/sh_scripts/config.sh=.
   A variable named =<var>= for a script =<script>= can be set by
   declaring =<script>_<var>=<value>=.
   It will be interpreted as =<var>=<value>= only by *that* script,
@@ -144,16 +144,16 @@ prady_sh_scripts - useful shell scripts written by Pradyumna Paranjape.
    - snatch_own_syndicate: /str/
    - snatch_own_recurse: /bool/
 
-*** [[file:sync_gitlab_issues.org][sync_gitlab_issues]]
-   - sync_gitlab_issues_verbose: /bool/
-   - sync_gitlab_issues_very_verbose: /bool/
-   - sync_gitlab_issues_config_file: /path/
-   - sync_gitlab_issues_pull: /bool/
-   - sync_gitlab_issues_block: /str/
-   - sync_gitlab_issues_local_url: /path/
-   - sync_gitlab_issues_local_token: /str/
-   - sync_gitlab_issues_remote_url: /url/
-   - sync_gitlab_issues_remote_token: /str/
+*** [[file:sync_all_gitlab_issues.org][sync_all_gitlab_issues]]
+   - sync_all_gitlab_issues_verbose: /bool/
+   - sync_all_gitlab_issues_very_verbose: /bool/
+   - sync_all_gitlab_issues_config_file: /path/
+   - sync_all_gitlab_issues_pull: /bool/
+   - sync_all_gitlab_issues_block: /str/
+   - sync_all_gitlab_issues_local_url: /path/
+   - sync_all_gitlab_issues_local_token: /str/
+   - sync_all_gitlab_issues_remote_url: /url/
+   - sync_all_gitlab_issues_remote_token: /str/
 
 *** [[file:update_date.org][update_date]]
    - update_date_set_time: /bool/

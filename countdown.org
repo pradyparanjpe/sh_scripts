@@ -1,6 +1,6 @@
 #+SETUPFILE: headers.org
 #+TITLE: countdown
-#+PROPERTY: header-args :tangle pss/bin/countdown
+#+PROPERTY: header-args :tangle pss/bin/countdown :exports none
 
 * NAME
 countdown - Display a countdown timer on =STDOUT=, that updates every second.
@@ -38,7 +38,7 @@ PERIOD              Period in seconds to count down.
 #+begin_src sh :shebang #!/usr/bin/env sh
   # -*- coding:utf-8; mode: shell-script -*-
   #
-  # Copyright 2020-2021-2022 Pradyumna Paranjape
+  # Copyright 2020-2023 Pradyumna Paranjape
   #
   # This file is part of Prady_sh_scripts.
   # Prady_sh_scripts is free software: you can redistribute it and/or modify

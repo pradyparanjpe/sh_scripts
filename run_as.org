@@ -1,6 +1,6 @@
 #+SETUPFILE: headers.org
 #+TITLE: run_as
-#+PROPERTY: header-args :tangle pss/bin/run_as
+#+PROPERTY: header-args :tangle pss/bin/run_as :exports none
 
 * NAME
 run_as - Run PROGRAM as USER at REMOTEIP using ssh -X tunnel (or waypipe)
@@ -33,7 +33,7 @@ EXECSTR             Remote program string of the form [PROGRAM:][USER][@REMOTEIP
 #+begin_src sh :shebang #!/usr/bin/env sh
   # -*- coding:utf-8 -*-
   #
-  # Copyright 2020-2022 Pradyumna Paranjape
+  # Copyright 2020-2023 Pradyumna Paranjape
   #
   # This file is part of Prady_sh_scripts.
   # Prady_sh_scripts is free software: you can redistribute it and/or modify

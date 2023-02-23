@@ -1,6 +1,6 @@
 #+SETUPFILE: headers.org
 #+TITLE: launch_py
-#+PROPERTY: header-args :tangle pss/bin/launch_py
+#+PROPERTY: header-args :tangle pss/bin/launch_py :exports none
 
 * NAME
 launch_py - launch (i)python with modules pre-imported
@@ -61,7 +61,7 @@ the interpreter exits.
 #+begin_src sh :shebang #!/usr/bin/env sh
   # -*- coding: utf-8; mode: shell-script; -*-
   #
-  # Copyright 2021, 2022 Pradyumna Paranjape
+  # Copyright 2020-2023 Pradyumna Paranjape
   # This file is part of Prady_sh_scripts.
   #
   # Prady_sh_scripts is free software: you can redistribute it and/or modify

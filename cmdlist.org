@@ -1,6 +1,6 @@
 #+SETUPFILE: headers.org
 #+TITLE: cmdlist
-#+PROPERTY: header-args :tangle pss/bin/cmdlist
+#+PROPERTY: header-args :tangle pss/bin/cmdlist :exports none
 
 * NAME
 cmdlist - Display commands necessary to execute regular updates.
@@ -49,7 +49,7 @@ to defer evaluation at runtime.
 #+begin_src sh :shebang #!/usr/bin/env sh
   # -*- coding:utf-8; mode: shell-script -*-
   #
-  # Copyright 2020-2021-2022 Pradyumna Paranjape
+  # Copyright 2020-2023 Pradyumna Paranjape
   #
   # This file is part of Prady_sh_scripts.
   # Prady_sh_scripts is free software: you can redistribute it and/or modify

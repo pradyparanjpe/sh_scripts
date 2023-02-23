@@ -59,18 +59,17 @@ Return output file name."
                         plist man-dir)))
 
 (setq org-publish-project-alist
-      '(("org-man"
+      '(("prady-shell-scripts-manual"
          :base-directory "./"
          :base-extension "org"
          :publishing-directory "pss/share/man/"
-         :exclude ".*private.*"
+         :exclude "((.*private.*)|(.*sitemap.*))"
          :publishing-function org-man-publish-to-man
          :recursive t
          :headline-levels 4
-         :auto-sitemap t
          :auto-preamble t)
 
-        ("org-pages"
+        ("prady-shell-scripts"
          :base-directory "./"
          :base-extension "org"
          :publishing-directory "docs/"
@@ -81,7 +80,7 @@ Return output file name."
          :auto-sitemap t
          :auto-preamble t)
 
-        ("org-static"
+        ("prady-shell-scripts-static"
          :base-directory "./"
          :base-extension
          "css\\|js\\|svg\\|png\\|jpg\\|gif\\|pdf\\|mp3\\|ogg\\|swf"
@@ -89,18 +88,19 @@ Return output file name."
          :publishing-function 'org-publish-attachment
          :recursive t)
 
-        ("org" :components ("org-pages" "org-static"))))
+        ("pss"
+         :components ("prady-shell-scripts" "prady-shell-scripts-static"))))
 
 (defun tangle-pss ()
   (dolist (pub-dir '("bin/" "share/man/" "lib/" "config/"))
     (mkdir (format "pss/%s" pub-dir) t))
   (dolist (litorg (directory-files "." nil ".org"))
     (org-babel-tangle-file (format "%s" litorg)))
-  (org-publish "org-man" t))
+  (org-publish "prady-shell-scripts-manual" t))
 
 (defun export-pss ()
   (mkdir "docs/" t)
-  (org-publish "org" t))
+  (org-publish "pss" t))
 
 (unless (getenv "CI_PROJECT_ID")
   (tangle-pss)
