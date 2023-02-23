@@ -1,12 +1,6 @@
-# -*- mode:org; coding: utf-8; -*-
+#+SETUPFILE: headers.org
 #+TITLE: update_date
-#+AUTHOR: Pradyumna Paranjape
-#+EMAIL: pradyparanjpe@rediffmail.com
-#+LANGUAGE: en
-#+OPTIONS: toc:2 num:nil html-postamble:nil ^:nil mathjax:t TeX:t ::t tags:nil *:t skip:t
-#+PROPERTY: header-args  :tangle pss/bin/update_date :exports none
-#+SETUPFILE: https://fniessen.github.io/org-html-themes/org/theme-readtheorg.setup
-#+EXPORT_FILE_NAME: docs/update_date.html
+#+PROPERTY: header-args :tangle pss/bin/update_date
 
 * NAME
 update_date - Retreive current date and optionally, set current date.

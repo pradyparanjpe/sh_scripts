@@ -1,11 +1,6 @@
-# -*- mode:org; coding: utf-8; -*-
+#+SETUPFILE: headers.org
 #+TITLE: git_migrate
-#+AUTHOR: Pradyumna Paranjape
-#+EMAIL: pradyparanjpe@rediffmail.com
-#+LANGUAGE: en
-#+OPTIONS: toc:2 num:nil html-postamble:nil ^:nil mathjax:t TeX:t ::t tags:nil *:t skip:t
-#+SETUPFILE: https://fniessen.github.io/org-html-themes/org/theme-readtheorg.setup
-#+EXPORT_FILE_NAME: docs/git_migrate.html
+#+PROPERTY: header-args :tangle pss/bin/git_migrate
 
 * NAME
 git_migrate - migrate git from old to new repo.
@@ -57,7 +52,7 @@ myrepo2
 #+end_src
 
 
-#+begin_src sh :shebang #!/usr/bin/env sh :tangle pss/bin/git_migrate :exports none
+#+begin_src sh :shebang #!/usr/bin/env sh
   # -*- coding:utf-8 -*-
   #
   # Copyright 2021, 2022 Pradyumna Paranjape

@@ -1,12 +1,6 @@
-# -*- mode:org; coding: utf-8; -*-
+#+SETUPFILE: headers.org
 #+TITLE: py_mod_call
-#+AUTHOR: Pradyumna Paranjape
-#+EMAIL: pradyparanjpe@rediffmail.com
-#+LANGUAGE: en
-#+OPTIONS: toc:2 num:nil html-postamble:nil ^:nil mathjax:t TeX:t ::t tags:nil *:t skip:t
-#+PROPERTY: header-args  :tangle pss/lib/py_mod_call :exports none
-#+SETUPFILE: https://fniessen.github.io/org-html-themes/org/theme-readtheorg.setup
-#+EXPORT_FILE_NAME: docs/py_mod_call.html
+#+PROPERTY: header-args :tangle pss/lib/py_mod_call
 #+MAN_CLASS_OPTIONS: :section-id 7
 
 * NAME

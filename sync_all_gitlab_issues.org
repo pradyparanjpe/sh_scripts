@@ -1,13 +1,6 @@
-# -*- mode:org; coding: utf-8; -*-
+#+SETUPFILE: headers.org
 #+TITLE: sync_all_gitlab_issues
-#+AUTHOR: Pradyumna Paranjape
-#+EMAIL: pradyparanjpe@rediffmail.com
-#+LANGUAGE: en
-#+OPTIONS: toc:2 num:nil html-postamble:nil ^:nil mathjax:t TeX:t ::t tags:nil *:t skip:t
-#+PROPERTY: header-args
-#+SETUPFILE: https://fniessen.github.io/org-html-themes/org/theme-readtheorg.setup
-#+EXPORT_FILE_NAME: docs/sync_all_gitlab_issues.html
-
+#+PROPERTY: header-args :tangle pss/bin/sync_all_gitlab_issues
 
 * NAME
 sync_all_gitlab_issues - Synchronize issues for all gitlab projects.
@@ -18,7 +11,6 @@ sync_all_gitlab_issues [-h]
 sync_all_gitlab_issues [--help]
 
 sync_all_gitlab_issues [[*Optional Arguments] ...] CONFIG_YAML
-
 
 * DESCRIPTION
 Synchronize issues for all gitlab projects.
@@ -61,7 +53,7 @@ Yaml indent: 2 spaces.
 
 #+end_src
 
-#+begin_src sh :shebang #!/usr/bin/env bash :tangle pss/bin/sync_all_gitlab_issues :exports none
+#+begin_src sh :shebang #!/usr/bin/env bash :exports none
   # -*- coding:utf-8 -*-
   #
   # Copyright 2020-2022 Pradyumna Paranjape

@@ -1,13 +1,6 @@
-# -*- mode:org; coding: utf-8; -*-
+#+SETUPFILE: headers.org
 #+TITLE: countdown
-#+AUTHOR: Pradyumna Paranjape
-#+EMAIL: pradyparanjpe@rediffmail.com
-#+LANGUAGE: en
-#+OPTIONS: toc:2 num:nil html-postamble:nil ^:nil mathjax:t TeX:t ::t tags:nil *:t skip:t
-#+PROPERTY: header-args  :tangle pss/bin/countdown :exports none
-#+SETUPFILE: https://fniessen.github.io/org-html-themes/org/theme-readtheorg.setup
-#+EXPORT_FILE_NAME: docs/countdown.html
-
+#+PROPERTY: header-args :tangle pss/bin/countdown
 
 * NAME
 countdown - Display a countdown timer on =STDOUT=, that updates every second.
@@ -237,7 +230,7 @@ PERIOD              Period in seconds to count down.
       done
       printf "\033[m\a"
       if ${notify} && [ -n "${DISPLAY}" ]; then
-          notify-send "Countdown ${max_period} seconds"
+          notify-send "$(printf "\u23F0") Countdown ${max_period} seconds"
       fi
       unset max_period
       unset bar_len

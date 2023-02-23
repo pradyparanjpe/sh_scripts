@@ -1,12 +1,6 @@
-# -*- mode:org; coding: utf-8; -*-
+#+SETUPFILE: headers.org
 #+TITLE: openvpn
-#+AUTHOR: Pradyumna Paranjape
-#+EMAIL: pradyparanjpe@rediffmail.com
-#+LANGUAGE: en
-#+OPTIONS: toc:2 num:nil html-postamble:nil ^:nil mathjax:t TeX:t ::t tags:nil *:t skip:t
-#+PROPERTY: header-args  :tangle pss/bin/openvpn :exports none
-#+SETUPFILE: https://fniessen.github.io/org-html-themes/org/theme-readtheorg.setup
-#+EXPORT_FILE_NAME: docs/openvpn.html
+#+PROPERTY: header-args :tangle pss/bin/openvpn
 
 * NAME
 openvpn - Move OBJECT from SOURCE to DESTIN and leave a soft link at SOURCE

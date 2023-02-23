@@ -1,12 +1,6 @@
-# -*- mode:org; coding: utf-8; -*-
+#+SETUPFILE: headers.org
 #+TITLE: pandas
-#+AUTHOR: Pradyumna Paranjape
-#+EMAIL: pradyparanjpe@rediffmail.com
-#+LANGUAGE: en
-#+OPTIONS: toc:2 num:nil html-postamble:nil ^:nil mathjax:t TeX:t ::t tags:nil *:t skip:t
-#+PROPERTY: header-args  :tangle pss/bin/pandas :exports none
-#+SETUPFILE: https://fniessen.github.io/org-html-themes/org/theme-readtheorg.setup
-#+EXPORT_FILE_NAME: docs/pandas.html
+#+PROPERTY: header-args :tangle pss/bin/pandas
 
 * NAME
 pandas - launch (i)python with pandas pre-imported
@@ -29,12 +23,12 @@ Launch python interpreter (ipython if available) with pandas already imported.
 * ENVIRONMENT
 ** PYTHONSTARTUP
 The value (file-path) of *PYTHONSTARTUP*, if set, is preserved and set to
-a temporary file with additional import statements before
+a temporary file with additional import statements, before
 interpreter is launched. After the interpreter exits,
 the preserved value is reset.
 
 * FILES
-A temporary file is used as *PYTHONSTARTUP*. If is removed after
+A temporary file is used as *PYTHONSTARTUP*. It is removed after
 the interpreter exits.
 
 * SEE ALSO
@@ -104,7 +98,7 @@ the interpreter exits.
 
 
   launch () {
-      mod_call psprint/print pandas:np pandas:pd
+      mod_call psprint/print numpy:np pandas:pd
       clean_exit $?
   }
 

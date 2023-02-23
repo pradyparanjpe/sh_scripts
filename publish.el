@@ -11,17 +11,38 @@
 (when (getenv "CI_PROJECT_ID")
   (require 'package)
   (package-initialize)
-  (add-to-list 'package-archives '("elpa" .  "https://elpa.gnu.org/packages/" ) t)
+  (add-to-list
+   'package-archives '("elpa" . "https://elpa.gnu.org/packages/" ) t)
   (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
   (package-refresh-contents)
-  ;; (package-install 'org-contrib)
   (package-install 'htmlize)
   (setq user-full-name nil))
 
 ;; org mode
 (require 'org)
 (require 'ox-publish)
+(require 'ox-html)
 (require 'ox-man)
+
+(setq org-confirm-babel-evaluate nil)
+(setq org-html-head-include-default-style nil)
+(setq org-html-head "
+<link rel=\"stylesheet\" href=\"https://cdn.datatables.net/1.10.22/css/jquery.dataTables.min.css\">
+
+<link rel=\"stylesheet\" type=\"text/css\" href=\"https://fniessen.github.io/org-html-themes/src/readtheorg_theme/css/htmlize.css\"/>
+<link rel=\"stylesheet\" type=\"text/css\" href=\"https://fniessen.github.io/org-html-themes/src/readtheorg_theme/css/readtheorg.css\"/>
+
+<script src=\"https://ajax.googleapis.com/ajax/libs/jquery/2.1.3/jquery.min.js\"></script>
+<script src=\"https://maxcdn.bootstrapcdn.com/bootstrap/3.3.4/js/bootstrap.min.js\"></script>
+<script type=\"text/javascript\" src=\"https://fniessen.github.io/org-html-themes/src/lib/js/jquery.stickytableheaders.min.js\"></script>
+<script type=\"text/javascript\" src=\"https://fniessen.github.io/org-html-themes/src/readtheorg_theme/js/readtheorg.js\"></script>
+
+<style>pre.src{background:#343131;color:white;} </style>
+
+<script src=\"https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js\"></script>
+<script src=\"https://cdn.datatables.net/1.10.22/js/jquery.dataTables.min.js\"></script>
+<script> $(\"table\").DataTable(); </script>
+")
 
 (defun org-man-publish-to-man (plist filename pub-dir)
   "Publish an org file to MAN-PAGE.
@@ -33,40 +54,42 @@ publishing directory.
 Return output file name."
   (let* ((org-section (or (plist-get plist :section-id) "1"))
          (man-dir (format "%s/man%s" pub-dir org-section)))
-    (org-publish-org-to
-     'man
-     filename
-     (concat "." org-section)
-     plist
-     man-dir)))
+    (org-publish-org-to 'man filename
+                        (concat "." org-section)
+                        plist man-dir)))
 
 (setq org-publish-project-alist
-      (list
-       (list "org-man"
-             :base-directory "."
-             :base-extension "org"
-             :publishing-directory "pss/share/man/"
-             :recursive t
-             :publishing-function 'org-man-publish-to-man
-             :headline-levels 4
-             :auto-preamble t)
-       (list "org-notes"
-             :base-directory "."
-             :base-extension "org"
-             :publishing-directory "docs/"
-             :recursive t
-             :publishing-function 'org-html-publish-to-html
-             :headline-levels 4
-             :auto-preamble t)
-       (list "org-static"
-             :base-directory "."
-             :base-extension
-             "css\\|js\\|png\\|jpg\\|gif\\|pdf\\|mp3\\|ogg\\|swf"
-             :publishing-directory "docs/"
-             :recursive t
-             :publishing-function 'org-publish-attachment)
-       (list "org" :components
-             '("org-notes" "org-static"))))
+      '(("org-man"
+         :base-directory "./"
+         :base-extension "org"
+         :publishing-directory "pss/share/man/"
+         :exclude ".*private.*"
+         :publishing-function org-man-publish-to-man
+         :recursive t
+         :headline-levels 4
+         :auto-sitemap t
+         :auto-preamble t)
+
+        ("org-pages"
+         :base-directory "./"
+         :base-extension "org"
+         :publishing-directory "docs/"
+         :exclude ".*private.*"
+         :publishing-function org-html-publish-to-html
+         :recursive t
+         :headline-levels 4
+         :auto-sitemap t
+         :auto-preamble t)
+
+        ("org-static"
+         :base-directory "./"
+         :base-extension
+         "css\\|js\\|svg\\|png\\|jpg\\|gif\\|pdf\\|mp3\\|ogg\\|swf"
+         :publishing-directory "docs/"
+         :publishing-function 'org-publish-attachment
+         :recursive t)
+
+        ("org" :components ("org-pages" "org-static"))))
 
 (defun tangle-pss ()
   (dolist (pub-dir '("bin/" "share/man/" "lib/" "config/"))
@@ -81,10 +104,6 @@ Return output file name."
 
 (unless (getenv "CI_PROJECT_ID")
   (tangle-pss)
-  (export-pss)
-  )
-
-(provide 'publish)
+  (export-pss))
 
 ;;; publish.el ends here
-

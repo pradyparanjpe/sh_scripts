@@ -7,27 +7,11 @@ stages:
 - release
 
 variables:
-  PACKAGE_VERSION: 0.0.1
+  PACKAGE_VERSION: 0.0.2
   PACKAGE_REGISTRY_URL: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/sh_scripts/${PACKAGE_VERSION}"
 
-build:
-  stage: build
-  before_script:
-  - apk add zip
-  script:
-  - echo "Tangling..."
-  - emacs --batch --no-init-file --load publish.el --funcall tangle-pss
-  - >
-    zip pss.zip -r pss
-
-  rules:
-  - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-  artifacts:
-    paths:
-    - pss.zip
-
 pages:
-  stage: build
+  stage: docs
   script:
   - echo "Exporting..."
   - emacs --batch --no-init-file --load publish.el --funcall export-pss
@@ -38,16 +22,33 @@ pages:
   rules:
   - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
+build:
+  stage: build
+  before_script:
+  - apk add zip
+  script:
+  - echo "Tangling..."
+  - emacs --batch --no-init-file --load publish.el --funcall tangle-pss
+  - >
+    zip pss.zip -r pss
+  artifacts:
+    paths:
+    - pss.zip
+  only:
+    refs:
+    - release
+
 prepare_job:
   stage: prepare_release
   image: curlimages/curl:latest
   needs:
   - job: build
-  rules:
-  - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
   - >
       curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" --upload-file pss.zip ${PACKAGE_REGISTRY_URL}/pss.zip
+  only:
+    refs:
+    - release
 
 release_job:
   stage: release
@@ -66,3 +67,6 @@ release_job:
       links:
       - name: 'Shell scripts'
         url: '$PACKAGE_REGISTRY_URL/pss'
+  only:
+    refs:
+    - release

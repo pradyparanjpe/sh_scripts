@@ -1,13 +1,6 @@
-# -*- mode:org; coding: utf-8; -*-
+#+SETUPFILE: headers.org
 #+TITLE: gen_self_ssl_cert
-#+AUTHOR: Pradyumna Paranjape
-#+EMAIL: pradyparanjpe@rediffmail.com
-#+LANGUAGE: en
-#+OPTIONS: toc:2 num:nil html-postamble:nil ^:nil mathjax:t TeX:t ::t tags:nil *:t skip:t
-#+PROPERTY: header-args  :tangle pss/bin/gen_self_ssl_cert :exports none
-#+SETUPFILE: https://fniessen.github.io/org-html-themes/org/theme-readtheorg.setup
-#+EXPORT_FILE_NAME: docs/gen_self_ssl_cert.html
-
+#+PROPERTY: header-args :tangle pss/bin/gen_self_ssl_cert
 
 * NAME
 gen_self_ssl_cert.sh Generate SSL certificate key-pairs

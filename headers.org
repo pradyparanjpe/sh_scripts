@@ -1,0 +1,7 @@
+# -*- mode:org; coding: utf-8; -*-
+#+AUTHOR: Pradyumna Paranjape
+#+EMAIL: pradyparanjpe@rediffmail.com
+#+LANGUAGE: en
+#+OPTIONS: toc:2 num:nil ^:nil mathjax:t TeX:t ::t tags:nil *:t skip:t
+#+PROPERTY: header-args :exports none
+#+auto_tangle: t

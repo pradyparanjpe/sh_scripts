@@ -1,12 +1,6 @@
-# -*- mode:org; coding: utf-8; -*-
+#+SETUPFILE: headers.org
 #+TITLE: launch_py
-#+AUTHOR: Pradyumna Paranjape
-#+EMAIL: pradyparanjpe@rediffmail.com
-#+LANGUAGE: en
-#+OPTIONS: toc:2 num:nil html-postamble:nil ^:nil mathjax:t TeX:t ::t tags:nil *:t skip:t
-#+PROPERTY: header-args  :tangle pss/bin/launch_py :exports none
-#+SETUPFILE: https://fniessen.github.io/org-html-themes/org/theme-readtheorg.setup
-#+EXPORT_FILE_NAME: docs/launch_py.html
+#+PROPERTY: header-args :tangle pss/bin/launch_py
 
 * NAME
 launch_py - launch (i)python with modules pre-imported
@@ -52,12 +46,12 @@ module		Module(s) to import [format: see below]
 * ENVIRONMENT
 ** PYTHONSTARTUP
 The value (file-path) of *PYTHONSTARTUP*, if set, is preserved and set to
-a temporary file with additional import statements before
+a temporary file with additional import statements, before
 interpreter is launched. After the interpreter exits,
 the preserved value is reset.
 
 * FILES
-A temporary file is used as *PYTHONSTARTUP*. If is removed after
+A temporary file is used as *PYTHONSTARTUP*. It is removed after
 the interpreter exits.
 
 * SEE ALSO
