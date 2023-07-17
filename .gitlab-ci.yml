@@ -7,7 +7,7 @@ stages:
 - release
 
 variables:
-  PACKAGE_VERSION: 0.0.3
+  PACKAGE_VERSION: 0.0.4
   PACKAGE_REGISTRY_URL: "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/sh_scripts/${PACKAGE_VERSION}"
 
 pages:

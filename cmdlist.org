@@ -10,7 +10,7 @@ cmdlist -h
 
 cmdlist --help
 
-cmdlist [-e|--execute]
+cmdlist [-e|--execute] [-f FILE|--file FILE]
 
 * DESCRIPTION
 Display commands necessary to execute regular updates.
@@ -77,10 +77,11 @@ to defer evaluation at runtime.
       denial="
       THIS *DOES* NOTHING.
 
-      [WITH CAUTION]:
-      All commands can be sequentially executed. This WILL generally fail.
+      This script only lists commands to be run for updates.
 
-      This script only lists commands necessary to be run to updates."
+      [WITH CAUTION]:
+      Commands can be serially executed with '-e' flag. This WILL often fail.
+  "
   }
 
   set_vars () {
@@ -88,7 +89,7 @@ to defer evaluation at runtime.
       usage:
       ${0} -h
       ${0} --help
-      ${0} [-e|--execute]
+      ${0} [-e|--execute] [-f FILE|--file FILE]
   "
       help_msg="${usage}
 
@@ -96,15 +97,24 @@ to defer evaluation at runtime.
       Display commands necessary to execute updates.
 
       Optional Arguments
-      -h\t\t\tPrint command usage guide and exit
-      --help\t\tPrint this detailed message and exit
-      -e|--execute\tExecute all commands sequentially
+      -h\t\t\t\tPrint command usage guide and exit
+      --help\t\t\tPrint this detailed message and exit
+      -f FILE|--file FILE\t\tRead custom config from FILE
+      -e|--execute\t\tExecute all commands sequentially
 
       "
+      config_file=
       execute=false
       all_cmds=
       set_cmds
-      load_default_config || true
+  }
+
+  load_custom_config () {
+      if [ -n "${config_file}" ]; then
+          . "${config_file}"
+      else
+          load_default_config || true
+      fi
   }
 
   unset_vars () {
@@ -115,6 +125,7 @@ to defer evaluation at runtime.
       unset cmd
       unset all_cmds
       unset execute
+      unset config_file
       unset help_msg
       unset usage
   }
@@ -160,6 +171,15 @@ to defer evaluation at runtime.
                   execute=true
                   shift
                   ;;
+              -f|--file|-f=*|--file=*)
+                  if [ ! "${1#*=}" = "${1}" ]; then
+                      config_file="$(echo "$1" | cut -d "=" -f 2)"
+                  else
+                      shift
+                      config_file="${1}"
+                  fi
+                  shift
+                  ;;
               ,*)
                   clean_exit 2 "${usage}"
                   ;;
@@ -172,6 +192,7 @@ to defer evaluation at runtime.
                          "freshclam" "git" "nvim"
       set_vars
       cli "$@"
+      load_custom_config
       if ${execute}; then {
           executer
       }

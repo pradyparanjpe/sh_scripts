@@ -202,7 +202,7 @@ PERIOD              Period in seconds to count down.
   disp_count () {
       # shellcheck disable=SC2086
       if [ "$period" -lt 1 ]; then
-          clean_exit 1 "We don't have a time-machine"
+          clean_exit 1 "We don't (yet) have a time-machine."
       fi
       max_period="${period}"
       if [ "$(( resolution * 2 ))" -gt "${period}" ]; then

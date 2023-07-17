@@ -157,5 +157,4 @@ Load variables from default config location.
       unset script_vars
       unset prefix
   }
-
 #+end_src
