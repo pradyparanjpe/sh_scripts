@@ -18,19 +18,24 @@ Optionally, execute them sequentially.
 
 ** Optional Arguments:
 
--h                  Print command usage guide and exit
+-h						Print command usage guide and exit
 
---help              Print this detailed message and exit
+--help					Print this detailed message and exit
 
--e|--execute        Execute all commands sequentially
+-e|--execute			Execute all commands sequentially
+
+-f FILE|--file FILE	Read custom config from FILE
 
 #+begin_warning
-Execution *shall* fail if '$'s before variables are not appropriately skipped in expressions.
+Execution *may fail* if '$'s before variables are not appropriately skipped in expressions.
 
 See [[*arbitrary_named_var:][arbitrary_named_var]]
 #+end_warning
 
 * VARIABLES
+** deps:
+A list of command dependencies to assert.
+
 ** all_cmds:
 List (string) of reference to all variables, whose values shall be displayed.
 Separator: ' '
@@ -104,6 +109,7 @@ to defer evaluation at runtime.
 
       "
       config_file=
+      deps=
       execute=false
       all_cmds=
       set_cmds
@@ -111,6 +117,7 @@ to defer evaluation at runtime.
 
   load_custom_config () {
       if [ -n "${config_file}" ]; then
+          # shellcheck disable=1090
           . "${config_file}"
       else
           load_default_config || true
@@ -188,11 +195,11 @@ to defer evaluation at runtime.
   }
 
   main () {
-      check_dependencies "cargo-cache" "cargo-install-update" "dnf" "emacs" \
-                         "freshclam" "git" "nvim"
       set_vars
       cli "$@"
       load_custom_config
+      # shellcheck disable=SC2086
+      check_dependencies $deps
       if ${execute}; then {
           executer
       }

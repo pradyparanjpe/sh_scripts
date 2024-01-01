@@ -4,7 +4,7 @@
 #+EXPORT_FILE_NAME: index.html
 #+MAN_CLASS_OPTIONS: :section-id 7
 
-* Whats this?
+* What's this?
 Useful (according to me) shell-scripts
 
 * Documentation
@@ -43,7 +43,7 @@ prady_sh_scripts - useful shell scripts written by Pradyumna Paranjape.
   along with Prady_sh_scripts.  If not, see <https://www.gnu.org/licenses/>.
 
 * Scope
-  Files in this project contain regular utilities and aliases for linux (fc35);
+  Files in this project contain regular utilities and aliases for linux (fc39);
   Preferably in POSIX-compliant shell scripts.
 
 * Configuration
@@ -77,6 +77,7 @@ prady_sh_scripts - useful shell scripts written by Pradyumna Paranjape.
    - clear_cache_confirmed: /bool/
 
 *** [[file:cmdlist.org][cmdlist]]
+   - cmdlist_dep: List[str]
    - cmdlist_all_cmds: List[str]
    - cmdlist_<custom_variable>: str
    - cmdlist_execute: bool

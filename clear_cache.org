@@ -17,9 +17,9 @@ Clear cache by passing '3' to =/proc/sys/vm/drop_caches=
 After confirmation, super-user privileges will be requested.
 
 ** Optional Arguments:
--h			Print command usage guide and exit
+-h                  Print command usage guide and exit
 
---help		Print this detailed message and exit
+--help              Print this detailed message and exit
 
 -y|--assumeyes      don't prompt, assume yes to all
 
