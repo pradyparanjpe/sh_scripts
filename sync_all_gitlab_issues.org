@@ -56,7 +56,7 @@ Yaml indent: 2 spaces.
 #+begin_src sh :shebang #!/usr/bin/env bash :exports none
   # -*- coding:utf-8 -*-
   #
-  # Copyright 2020-2023 Pradyumna Paranjape
+  # Copyright 2020-2024 Pradyumna Paranjape
   #
   # This file is part of Prady_sh_scripts.
   # Prady_sh_scripts is free software: you can redistribute it and/or modify
@@ -83,11 +83,6 @@ Yaml indent: 2 spaces.
   . "$(dirname "${0}")/../lib/common" || exit 127
 
   set_vars() {
-      rok="\033[0;31;40m"  # red on black
-      gok="\033[0;32;40m"  # green
-      yok="\033[0;33;40m"  # yellow
-      bok="\033[0;34;40m"  # blue
-      dod="\033[m"         # default on default
       config_file=
       pull=false
       verbose=false
@@ -109,7 +104,7 @@ Yaml indent: 2 spaces.
       DESCRIPTION:
       Synchronize issues for all gitlab projects.
       A multi-wrapper for
-      ${bok}https://pypi.org/project/gitlab-issues-sync/${dod}
+      $(ansi_str b k)https://pypi.org/project/gitlab-issues-sync/$(ansi_dod)
 
 
       Help Arguments:
@@ -125,29 +120,30 @@ Yaml indent: 2 spaces.
       Positional Arguments:
       CONFIG_YAML\t\t\tYaml file with configuration as described below
 
-      Configuration format${dod} (${yok}yaml${dod}):
-      \t${yok}BLOCK${dod}:
-      \t  ${yok}local${dod}:
-      \t    ${yok}url${dod}: ${bok}https://gitlab.com${dod}
-      \t    ${yok}token${dod}: ${rok}<secret-token>${dod}
-      \t    ${yok}projects${dod}: 11 12 13
-      \t  ${yok}remote${dod}:
-      \t    ${yok}url${dod}: ${bok}https://www.example.com${dod}
-      \t    ${yok}token${dod}: ${rok}<secret-token>${dod}
-      \t    ${yok}projects${dod}: 101 102 103
-      \t    ${gok}# comment${dod}
-      \t    ${gok}# inline comments \033[1;32;40mWILL${gok} pollute value${dod}
-      \t    ${gok}# yaml indentation: 2 spaces${dod}
+      Configuration format$(ansi_dod) ($(ansi_str y k)yaml$(ansi_dod)):
+      \t$(ansi_str y k)BLOCK$(ansi_dod):
+      \t  $(ansi_str y k)local$(ansi_dod):
+      \t    $(ansi_str y k)url$(ansi_dod): \
+  $(ansi_str b k)https://gitlab.com$(ansi_dod)
+      \t    $(ansi_str y k)token$(ansi_dod): \
+  $(ansi_str r k)<secret-token>$(ansi_dod)
+      \t    $(ansi_str y k)projects$(ansi_dod): 11 12 13
+      \t  $(ansi_str y k)remote$(ansi_dod):
+      \t    $(ansi_str y k)url$(ansi_dod): \
+  $(ansi_str b k)https://www.example.com$(ansi_dod)
+      \t    $(ansi_str y k)token$(ansi_dod): \
+  $(ansi_str r k)<secret-token>$(ansi_dod)
+      \t    $(ansi_str y k)projects$(ansi_dod): 101 102 103
+      \t    $(ansi_str g k)# comment$(ansi_dod)
+      \t    $(ansi_str g k)# inline \
+  comments $(ansi_str g k _)WILL$(ansi_str g k) \
+  pollute value$(ansi_dod)
+      \t    $(ansi_str g k)# yaml indentation: 2 spaces$(ansi_dod)
   "
       load_default_config || true
   }
 
   unset_vars() {
-      unset rok
-      unset gok
-      unset yok
-      unset bok
-      unset dod
       unset pull
       unset verbose
       unset very_verbose
@@ -199,7 +195,8 @@ Yaml indent: 2 spaces.
                   ;;
               ,*)
                   if [ -n "${config_file}" ]; then
-                      clean_exit 1 "Bad positional argument ${rok}${1}${dod}
+                      clean_exit 1 "Bad positional argument \
+  $(ansi_str r k)${1}$(ansi_dod)
                       ${usage}"
                   fi
                   config_file="${1}"
@@ -208,7 +205,8 @@ Yaml indent: 2 spaces.
           esac
       done
       if [ -z "${config_file}" ]; then
-          clean_exit 2 "${rok}Configuration file${dod} not provided\n${usage}"
+          clean_exit 2 "$(ansi_str r k)Configuration file$(ansi_dod) \
+  not provided\n${usage}"
       fi
   }
 
@@ -251,23 +249,27 @@ Yaml indent: 2 spaces.
       remote_token="${block}_remote_token"
       remote_projects="${block}_remote_projects"
       if [ -z "${!local_url}" ]; then
-          clean_exit 1 "Error: ${rok}${local_url}${dod} couldn't be inferred"
+          clean_exit 1 "Error: $(ansi_str r k)${local_url}$(ansi_dod) \
+  couldn't be inferred"
       fi
       if [ -z "${!local_token}" ]; then
-          clean_exit 1 "Error: ${rok}${local_token}${dod} couldn't be inferred"
+          clean_exit 1 "Error: $(ansi_str r k)${local_token}$(ansi_dod) \
+  couldn't be inferred"
       fi
       if [ -z "${!local_projects}" ]; then
-          clean_exit 1 "Error: ${rok}${local_projects}${dod} \
+          clean_exit 1 "Error: $(ansi_str r k)${local_projects}$(ansi_dod) \
   couldn't be inferred"
       fi
       if [ -z "${!remote_url}" ]; then
-          clean_exit 1 "Error: ${rok}${remote_url}${dod} couldn't be inferred"
+          clean_exit 1 "Error: $(ansi_str r k)${remote_url}$(ansi_dod) \
+  couldn't be inferred"
       fi
       if [ -z "${!remote_token}" ]; then
-          clean_exit 1 "Error: ${rok}${remote_token}${dod} couldn't be inferred"
+          clean_exit 1 "Error: $(ansi_str r k)${remote_token}$(ansi_dod) \
+  couldn't be inferred"
       fi
       if [ -z "${!remote_projects}" ]; then
-          clean_exit 1 "Error: ${rok}${remote_projects}${dod} \
+          clean_exit 1 "Error: $(ansi_str r k)${remote_projects}$(ansi_dod) \
   couldn't be inferred"
       fi
   }
@@ -275,15 +277,17 @@ Yaml indent: 2 spaces.
   # Affirm python gitlab-issues-sync
   affirm_py_gitlab () {
       if ! command -v pip >/dev/null 2>&1; then
-          clean_exit 127 "Install ${rok}python3-pip${dod} and try again"
+          clean_exit 127 "Install $(ansi_str r k)python3-pip$(ansi_dod) \
+  and try again"
       fi
       if ! command -v python >/dev/null 2>&1; then
-          clean_exit 127 "Install ${rok}python3${dod} and try again"
+          clean_exit 127 "Install $(ansi_str r k)python3$(ansi_dod) \
+  and try again"
       fi
       pyver="$(python --version | cut -d " " -f 2 | cut -d "." -f 1)"
       if [ ! "${pyver}" -eq "3" ]; then
-          clean_exit 127 "Wrong version of python found: ${rok}${pyver}${dod}. \
-  Use python3"
+          clean_exit 127 "Wrong version of python found: \
+  $(ansi_str r k)${pyver}$(ansi_dod). Use python3"
       fi
       if ! command -v gitlab-issues-sync >/dev/null 2>&1; then
           pip install -U colored
@@ -293,26 +297,30 @@ Yaml indent: 2 spaces.
 
   loop_sync_api () {
       if $verbose; then
-          printf "${bok}local_url${dod}: %s\n" "${!local_url}"
+          printf "$(ansi_str b k)local_url$(ansi_dod): %s\n" "${!local_url}"
 
           if $very_verbose; then
-              printf "${bok}local_token${dod}: ${rok}%s${dod}\n" \
-                     "${!local_token}"
+              printf "$(ansi_str b k)local_token$(ansi_dod): \
+  $(ansi_str r k)%s$(ansi_dod)\n" "${!local_token}"
           else
               # shellcheck disable=SC2059
-              printf "${bok}local_token${dod}: ${yok}<HIDDEN>${dod}\n"
+              printf "$(ansi_str b k)local_token$(ansi_dod): \
+  $(ansi_str y k)<HIDDEN>$(ansi_dod)\n"
           fi
-          printf "${bok}local_projects${dod}: %s\n" "${!local_projects}"
-          printf "${bok}remote_url${dod}: %s\n" "${!remote_url}"
+          printf "$(ansi_str b k)local_projects$(ansi_dod): %s\n" \
+              "${!local_projects}"
+          printf "$(ansi_str b k)remote_url$(ansi_dod): %s\n" "${!remote_url}"
 
           if $very_verbose; then
-              printf "${bok}remote_token${dod}: ${rok}%s${dod}\n" \
-                     "${!remote_token}"
+              printf "$(ansi_str b k)remote_token$(ansi_dod): \
+  $(ansi_str r k)%s$(ansi_dod)\n" "${!remote_token}"
           else
               # shellcheck disable=SC2059
-              printf "${bok}remote_token${dod}: ${yok}<HIDDEN>${dod}\n"
+              printf "$(ansi_str b k)remote_token$(ansi_dod): \
+  $(ansi_str y k)<HIDDEN>$(ansi_dod)\n"
           fi
-          printf "${bok}remote_projects${dod}: %s\n" "${!remote_projects}"
+          printf "$(ansi_str b k)remote_projects$(ansi_dod): %s\n" \
+              "${!remote_projects}"
       fi
       local_count=$(echo "${!local_projects}" | wc -w )
       remote_count=$(echo "${!remote_projects}" | wc -w )

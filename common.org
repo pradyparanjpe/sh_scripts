@@ -10,11 +10,11 @@ Common imports made by prady-sh-scripts
 Functions common to all prady-sh-scripts.
 Load variables from default config location.
 
+** Header
 #+begin_src sh :shebang #!/usr/bin/env sh
-  #-*- coding: utf-8; mode: shell-script; -*-
   # -*- coding: utf-8; mode: shell-script; -*-
   #
-  # Copyright 2020-2023 Pradyumna Paranjape
+  # Copyright 2020-2024 Pradyumna Paranjape
   #
   # This file is part of Prady_sh_scripts.
   # Prady_sh_scripts is free software: you can redistribute it and/or modify
@@ -33,11 +33,18 @@ Load variables from default config location.
   # Files in this project contain regular utilities and aliases for linux (fc34)
 
   # common functions used by all shell scripts
+#+end_src
 
-
+** Clean exits
+#+begin_src sh :shebang #!/usr/bin/env sh
+  # Clean and exit
+  #
+  # Unset variables by calling the (script specified) unset_vars before exitting.
+  # Exit with command code and standard error output as provided.
+  #
+  # @param $1 exit command code (default: 0)
+  # @param $2 stderr (optional)
   clean_exit() {
-      # $1: exit command
-      # $2: stderr
       if [ -n "${1}" ] && [ "${1}" -ne "0" ]; then
           if [ -n "${2}" ]; then
               # shellcheck disable=SC2059
@@ -54,8 +61,13 @@ Load variables from default config location.
       unset_vars
       exit 0
   }
+#+end_src
 
-
+** Check dependencies
+#+begin_src sh :shebang #!/usr/bin/env sh
+  # Check if ay least one of the dependencies is executable.
+  #
+  # @param $@: Array of redundant dependencies
   check_one() {
       for dep in "$@"; do
           if command -v "${dep}" >/dev/null 2>&1; then
@@ -65,6 +77,9 @@ Load variables from default config location.
       clean_exit 127 "none of [$*] found"
   }
 
+  # Check if ay least each of the dependencies is executable.
+  #
+  # @param $@: Array of essential dependencies
   check_dependencies() {
       for dep in "$@"; do
           if ! command -v "${dep}" >/dev/null 2>&1; then
@@ -72,24 +87,73 @@ Load variables from default config location.
           fi
       done
   }
+  #+end_src
 
+** POSIX pick
+#+begin_src sh :shebang #!/usr/bin/env sh
+  # Pick slice of words from string by index range
+  #
+  # @param $1: target string
+  # @param $2: slice ([index|start-end|start-|-end])
+  #            START is included, END is excluded
+  #            Negative indexing is not supported
+  #            START is 0 if not supplied
+  #            END is 'END OF STRING' if not supplied
+  posix_slice() {
+      array="${1}"
+      start=
+      end=
+      slice=
+      count=0
+      if [ -z "${2}" ]; then
+          printf "%s" "$1"
+          return
+      fi
+      start="${2%-*}"
+      end="${2#*-}"
+      if [ "${2#*-}" = "${2}" ]; then
+          start="${2}"
+          end="$((start + 1))"
+      fi
+      for elem in ${array}; do
+          if [ -z "${start}" ] || [ "${count}" -ge "${start}" ]; then
+              if [ -z "${slice}" ]; then
+                  slice="${elem}"
+              else
+                  slice="${slice} ${elem}"
+              fi
+          fi
+          count="$((count + 1))"
+          if [ -n "${end}" ] && [ "${count}" -ge "${end}" ]; then
+              break
+          fi
+      done
+      printf "%s" "${slice}"
+      unset count slice end start array
+  }
+#+end_src
+
+** String replace in POSIX
+#+begin_src sh :shebang #!/usr/bin/env sh
+  # Replace substring (POSIX code)
+  #
+  # @param $1: target strings
+  # @param $2: substring to be replaced
+  # @param $3: substring to put
   posix_rename() {
-      # $1: target strings
-      # $2: substring to be replaced
-      # $3: substring to put
       if [ "${2}" = "${3}" ]; then
           printf "%s" "${1}"
           return
       fi
-      if [ ! "${2#*${3}}" = "${2}" ]; then
+      if [ ! "${2#*"${3}"}" = "${2}" ]; then
           temp="$(posix_rename "${1}" "${2}" "___")"
           target="$(posix_rename "${temp}" "___" "${3}")"
           printf "%s" "${target}"
           return
       fi
       target="${1}"
-      while [ ! "${target}" = "${target#*${2}}" ]; do
-          target="${target%%${2}*}${3}${target#*${2}}"
+      while [ ! "${target}" = "${target#*"${2}"}" ]; do
+          target="${target%%"${2}"*}${3}${target#*"${2}"}"
       done
       printf "%s" "${target}"
   }
@@ -97,9 +161,13 @@ Load variables from default config location.
   posix_var_expand() {
       eval printf "\"\$${1}\""
   }
+#+end_src
 
+** Load configuration
+Look for default locations.
+#+begin_src sh :shebang #!/usr/bin/env sh
+  # load default settings from XDG_CONFIG_HOME/sh_scripts/config.sh
   load_default_config() {
-      # load default settings from XDG_CONFIG_HOME/sh_scripts/config.sh
       var_before="$(mktemp)"
 
       # We set $var_before before assigning values to var_before, var_after, etc.
@@ -124,7 +192,7 @@ Load variables from default config location.
       o_ifs="${IFS}"
       IFS="$(printf '\n\t')"
       for var in $script_vars; do
-          printf "%s\n" "${var#*${prefix}_}" >> "${var_default}"
+          printf "%s\n" "${var#*"${prefix}"_}" >> "${var_default}"
       done
       IFS="${o_ifs}"
       unset o_ifs
@@ -156,5 +224,92 @@ Load variables from default config location.
       unset new_vars
       unset script_vars
       unset prefix
+  }
+#+end_src
+
+** Colors
+Determine ANSI color string based on availability of color for the terminal.
+#+begin_src sh :shebang #!/usr/bin/env sh
+  # Determine ANSI suffix based on color mode
+  #
+  # @param $1: color (code) (0 (black) through 7 (white))
+  # @param $2: f: foreground (default) or b: background
+  # @param $3: <bool> make bright
+  ansi_suf () {
+      _pref=";3"
+      if [ "$2" = 'b' ]; then
+          _pref=";4"
+      fi
+      if [ -n "$3" ]; then
+          _pref=";9"
+      fi
+      case "$1" in
+          black|k|0)
+              _ccode="${_pref}0"
+              ;;
+          r|red|1)
+              _ccode="${_pref}1"
+              ;;
+          g|green|2)
+              _ccode="${_pref}2"
+              ;;
+          y|yellow|3)
+              _ccode="${_pref}3"
+              ;;
+          b|blue|4)
+              _ccode="${_pref}4"
+              ;;
+          m|magenta|5)
+              _ccode="${_pref}5"
+              ;;
+          c|cyan|6)
+              _ccode="${_pref}6"
+              ;;
+          w|white|7)
+              _ccode="${_pref}7"
+              ;;
+          ,*)
+              _ccode=
+              ;;
+      esac
+      unset _pref
+  }
+
+
+  # Generate an ANSI string (if colors are available) for given color/background.
+  #
+  # Params are passed to ansi_suf
+  #
+  # @param $1: color (code)
+  # @param $2: use as- 'b': background or 'f': foreground (default)
+  ansi_str() {
+      _colors="$(tput colors 2>/dev/null)"
+      if [ -z "$_colors" ] || [ "$_colors" -le 2 ] || [ -z "$1" ]; then
+          printf ''
+      else
+          _ccode=
+          if [ -n "$1" ]; then
+              ansi_suf "$1" "f" "$3"
+              fgs="${_ccode}"
+              if [ -n "$2" ]; then
+                  ansi_suf "$2" "b";
+                  bgs="${_ccode}"
+              fi
+          fi
+          unset _ccode
+          printf "\033[0%s%sm" "${fgs}" "${bgs}"
+      fi
+      unset _colors
+  }
+
+
+  ansi_dod() {
+      _colors="$(tput colors 2>/dev/null)"
+      if [ -z "$_colors" ] || [ "$_colors" -le 2 ]; then
+          printf ''
+      else
+          printf '\033[0m'
+      fi
+      unset _colors
   }
 #+end_src

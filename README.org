@@ -1,6 +1,6 @@
 #+SETUPFILE: headers.org
 #+TITLE: Prady_sh_scripts
-#+PROPERTY: header-args :tangle no
+#+PROPERTY: header-args :tangle no :eval no
 #+EXPORT_FILE_NAME: index.html
 #+MAN_CLASS_OPTIONS: :section-id 7
 
@@ -11,10 +11,26 @@ Useful (according to me) shell-scripts
 [[http://pradyparanjpe.gitlab.io/sh_scripts/index.html][pages]]
 
 * How to install
+** Requirements
+- [[https://www.gnu.org/software/coreutils/coreutils.html][GNU Coreutils]]:
+  These are often required by many GNU/Linux scripts, and hence, are likely to be already installed.
+  Check by running the following code in a terminal.
+#+begin_src sh :tangle no :exports code
+  if command -v realpath >/dev/null 2>&1; then echo "GNU Coreutils are already installed."; else echo "GNU Coreutils need to be installed."; fi
+#+end_src
+
+#+BEGIN_TIP
+GNU Coreutils are often (read **always*) installed by package managers.
+Try one of the following according the package-manager.
+#+begin_src sh :tangle no :exports code
+  [dnf apt zypper brew] install coreutils
+#+end_src
+#+END_TIP
+
 ** Linux / Unix
 - Download tangled code from [[https://gitlab.com/pradyparanjpe/sh_scripts/-/releases][here]].
 - Uncompress (~unzip~) to a location, ~LOC~.
-  - ~LOC~ may be something of the form =~/Downloads/pss/= use the correct location.
+  - ~LOC~ may be something of the form =~/Downloads/pss/= remember this location.
   - Make sure ~LOC/bin~ is a directory. Else, recheck ~LOC~.
 - Place the following code at the end of either =~/.zshrc= or =~/.bashrc= or both; replace =LOC= appropriately.
 #+begin_src sh :tangle no :exports code
@@ -25,7 +41,7 @@ Useful (according to me) shell-scripts
 prady_sh_scripts - useful shell scripts written by Pradyumna Paranjape.
 
 * Copyright
-  Copyright 2020-2023 Pradyumna Paranjape
+  Copyright 2020-2024 Pradyumna Paranjape
 
 * License (GNU GPLv3)
   This file is part of Prady_sh_scripts.

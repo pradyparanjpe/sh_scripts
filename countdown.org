@@ -38,7 +38,7 @@ PERIOD              Period in seconds to count down.
 #+begin_src sh :shebang #!/usr/bin/env sh
   # -*- coding:utf-8; mode: shell-script -*-
   #
-  # Copyright 2020-2023 Pradyumna Paranjape
+  # Copyright 2020-2024 Pradyumna Paranjape
   #
   # This file is part of Prady_sh_scripts.
   # Prady_sh_scripts is free software: you can redistribute it and/or modify
@@ -64,13 +64,13 @@ PERIOD              Period in seconds to count down.
 
   set_vars () {
       max_bar=$(($(tput cols)-30))
-      byob="\033[93;40m"
-      yob="\033[1;33;40m"
-      brob="\033[91;40m"
-      rob="\033[1;31;40m"
-      bgob="\033[92;40m"
-      gob="\033[1;32;40m"
-      hltime="\033[m"
+      byob="$(ansi_str 'y' 'k' '1')\033[1m"
+      yob="$(ansi_str 'y' 'k' '')\033[1m"
+      brob="$(ansi_str 'r' 'k' '1')\033[1m"
+      rob="$(ansi_str 'r' 'k' '')\033[1m"
+      bgob="$(ansi_str 'g' 'k' '1')\033[1m"
+      gob="$(ansi_str 'g' 'k' '')\033[1m"
+      hltime="$(ansi_dod)"
       colors=true
       resolution=1
       notify=false
@@ -99,7 +99,7 @@ PERIOD              Period in seconds to count down.
 
       Positional Argument
       PERIOD\t\tPeriod in seconds to count down.
-      \t\t\t[This is parsed using \033[0;31m$(which date)\033[m]
+      \t\t\t[This is parsed using $(ansi_str r)$(which date)$(ansi_dod)]
       "
       load_default_config || true
   }
@@ -195,7 +195,7 @@ PERIOD              Period in seconds to count down.
               hltime="${gob}"
           fi
       else
-          hltime="\033[m"
+          hltime="$(ansi_dod)"
       fi
   }
 
@@ -228,7 +228,8 @@ PERIOD              Period in seconds to count down.
               resolution=1
           fi
       done
-      printf "\033[m\a"
+      # shellcheck disable=SC2059
+      printf "$(ansi_dod)\a"
       if ${notify} && [ -n "${DISPLAY}" ]; then
           notify-send "$(printf "\u23F0") Countdown ${max_period} seconds"
       fi

@@ -55,7 +55,7 @@ myrepo2
 #+begin_src sh :shebang #!/usr/bin/env sh
   # -*- coding:utf-8 -*-
   #
-  # Copyright 2020-2023 Pradyumna Paranjape
+  # Copyright 2020-2024 Pradyumna Paranjape
   #
   # This file is part of Prady_sh_scripts.
   # Prady_sh_scripts is free software: you can redistribute it and/or modify
@@ -288,26 +288,21 @@ myrepo2
       case "${task}" in
           fetch)
               pull_all
-              clean_exit
               ;;
           add)
               if [ -z "${rnew}" ]; then
                   clean_exit 1 "Provide new url base using -n NEW"
               fi
               add_all
-              clean_exit
               ;;
           unadd)
               remove_all
-              clean_exit
               ;;
           push)
               push_all
-              clean_exit
               ;;
           ,*)
               printvars
-              clean_exit
               ;;
       esac
       clean_exit

@@ -3,17 +3,17 @@
 #+PROPERTY: header-args :tangle pss/bin/cmdlist :exports none
 
 * NAME
-cmdlist - Display commands necessary to execute regular updates.
+cmdlist - Display pre-configured commands to pick and execute.
 
 * SYNOPSIS
 cmdlist -h
 
 cmdlist --help
 
-cmdlist [-e|--execute] [-f FILE|--file FILE]
+cmdlist [-e|--execute] [-f FILE|--file FILE] [-p PICK | --pick PICK]
 
 * DESCRIPTION
-Display commands necessary to execute regular updates.
+ Display pre-configured commands to pick and execute.
 Optionally, execute them sequentially.
 
 ** Optional Arguments:
@@ -24,7 +24,9 @@ Optionally, execute them sequentially.
 
 -e|--execute			Execute all commands sequentially
 
--f FILE|--file FILE	Read custom config from FILE
+-f FILE|--file FILE		Read custom config from FILE
+
+-p PICK|--pick PICK		Pick (0-indexed) commands separated by comma
 
 #+begin_warning
 Execution *may fail* if '$'s before variables are not appropriately skipped in expressions.
@@ -45,16 +47,28 @@ Arbitrary expression stored and referred to in ~all_cmds~.
 Variable references in expressions should be suitably skipped
 to defer evaluation at runtime.
 
+** Picked commands
+Pick (=-p=, =--pick=) and display (or if =-e= is supplied, also execute) only these commands from the list.
+Index starts at =0=, i.e. the first command is indexed as =0=.
+Following value-types are accepted:
+- =A= : Run only the command at index =A=.
+- =-N= : pick commands =0, 1, ..., (N-1)= but /NOT N/.
+- =M-= : pick commands =M, M+1, ...=.
+- =M-N= : Run commands =M, M+1, ..., (N-1)=.
+- =A,B,C= : pick commands =A=, =B=, =C=.
+- =-A=, =B-C=, =D=, =E-= : pick commands =0, 1, ..., (A-1), B, B+1, ..., (C-1), D, E, E+1, ...=.
+
 *** EXAMPLE:
 #+begin_src sh :shebang $!/usr/bin/env sh :tangle pss/config/cmdlist :exports code
   # THIS IS ILL-DISPLAYED IN MANPAGE
   cmdlist_dnf_cmd="sudo su -l -c \"all_proxy=\${all_proxy} dnf --refresh -y update\""
+  cmdlist_all_cmds="${cmdlist_all_cmds} dnf_cmd"
 #+end_src
 
 #+begin_src sh :shebang #!/usr/bin/env sh
   # -*- coding:utf-8; mode: shell-script -*-
   #
-  # Copyright 2020-2023 Pradyumna Paranjape
+  # Copyright 2020-2024 Pradyumna Paranjape
   #
   # This file is part of Prady_sh_scripts.
   # Prady_sh_scripts is free software: you can redistribute it and/or modify
@@ -77,44 +91,68 @@ to defer evaluation at runtime.
   # shellcheck disable=SC1091
   . "$(dirname "${0}")/../lib/common" || exit 127
 
-  set_cmds () {
-      # shellcheck disable=SC2034
-      denial="
-      THIS *DOES* NOTHING.
 
-      This script only lists commands to be run for updates.
-
-      [WITH CAUTION]:
-      Commands can be serially executed with '-e' flag. This WILL often fail.
-  "
-  }
-
+  # Set default values.
   set_vars () {
+      # Usage message.
       usage="
       usage:
       ${0} -h
       ${0} --help
-      ${0} [-e|--execute] [-f FILE|--file FILE]
+      ${0} [-e|--execute] [-f FILE|--file FILE] [-p PICK | --pick PICK]
   "
+      # Detailed help message.
       help_msg="${usage}
 
       DESCRIPTION:
-      Display commands necessary to execute updates.
+      Display pre-configured commands to pick and execute.
 
       Optional Arguments
       -h\t\t\t\tPrint command usage guide and exit
       --help\t\t\tPrint this detailed message and exit
-      -f FILE|--file FILE\t\tRead custom config from FILE
       -e|--execute\t\tExecute all commands sequentially
-
-      "
+      -f FILE|--file FILE\t\tRead custom config from FILE
+      -p PICK|--pick PICK\t\tPick (0-indexed) commands separated by comma
+  "
+      # Use this file instead of the default config.
       config_file=
+
+      # Dependencies to affirm before executing commands.
       deps=
+
+      # Execute commands?
       execute=false
+
+      # A list of all commands.
       all_cmds=
-      set_cmds
+
+      # A list of 'picked' commands
+      picked_cmds=
+
+      # CLI value of argument --pick.
+      picked=
+
+      # A *DENIAL* message.
+      # shellcheck disable=SC2034
+      denial="
+      THIS *DOES* NOTHING.
+
+      This script only reminds about commands to be copied and manually run.
+
+      [WITH CAUTION]:
+      Commands can be serially executed with '-e' flag. This may fail.
+
+      [PICK and FILTER]:
+      Commands may be picked using the '-p' option.
+  "
+
+      # Local vars
+      local_vars="usage help_msg config_file deps execute all_cmds picked_cmds \
+  picked denial local_vars"
   }
 
+
+  # Unset script variables
   load_custom_config () {
       if [ -n "${config_file}" ]; then
           # shellcheck disable=1090
@@ -124,47 +162,91 @@ to defer evaluation at runtime.
       fi
   }
 
+
+  # Unset script variables
   unset_vars () {
       unset denial
       for cmd in $all_cmds; do
           unset "${cmd}"
       done
       unset cmd
-      unset all_cmds
-      unset execute
-      unset config_file
-      unset help_msg
-      unset usage
-  }
-
-  cmd_printer () {
-      # $1: name, $2: cmd
-      printf "%s:\n" "${1}"
-      val="$(posix_var_expand "${1}")"
-      printf "\t%s\n\n" "${val}"
-  }
-
-  exec_str () {
-      # $1: cmd_var
-      cmd="$(posix_var_expand "${1}")"
-      printf "\n\n\n%s\n\n" "${cmd}"
       # shellcheck disable=SC2086
-      eval ${cmd} || clean_exit 127 "${1} Updates Failed."
+      unset $local_vars
   }
 
+
+  # Print command name and command string
+  #
+  # @param $1: name
+  # @param $2: cmd
+  cmd_printer () {
+      printf "$(ansi_str 'g' 'k')%s:$(ansi_dod)\n" "${1}"
+      val="$(posix_var_expand "${1}")"
+      printf "\t$(ansi_str 'b' 'k')%s$(ansi_dod)\n\n" "${val}"
+  }
+  #     printf "\t%s\n\n" "${val}"
+
+
+  # Execute supplied string as a shell command
+  #
+  # @param $1: cmd_var
+  exec_str () {
+      cmd="$(posix_var_expand "${1}")"
+      printf "\n\n$(ansi_str 'g' 'k')%s$(ansi_dod)\n\n" "${cmd}"
+      # shellcheck disable=SC2086
+      eval ${cmd} || clean_exit 127 "${1} $(ansi_str)Failed.$(ansi_dod)"
+  }
+
+  # Pick elements 'picked' from list 'all_cmds'.
+  #
+  # @return a series of picked commands.
+  pick_from_list () {
+      if [ -z "${picked}" ]; then
+          picked_cmds="${all_cmds}"
+          return
+      fi
+      if [ "${picked#*,}" = "${picked}" ]; then
+          picked_cmds="$(posix_slice "${all_cmds}" "${picked}")"
+          return
+      fi
+      while [ "${picked}" ]; do
+          _seg="${picked%%,*}" # First part
+          if [ -z "${picked##*,*}" ]  &&  [ -n "${picked}" ]; then
+              picked="${picked#*,}" # Remaining
+          else
+              picked=
+          fi
+          if [ -n "${_seg}" ]; then
+              _slice="$(posix_slice "${all_cmds}" "${_seg}")"
+              if [ -z "${picked_cmds}" ]; then
+                  picked_cmds="${_slice}"
+              else
+                  picked_cmds="${picked_cmds} ${_slice}"
+              fi
+          fi
+      done
+      unset _seg _slice
+  }
+
+
+  # Execute commands
   executer () {
-      for cmd in ${all_cmds}; do
+      for cmd in ${picked_cmds}; do
           exec_str "${cmd}"
       done
   }
 
+
+  # Inform by printing commands
   informer () {
       cmd_printer "denial"
-      for cmd in ${all_cmds}; do
+      for cmd in ${picked_cmds}; do
           cmd_printer "${cmd}"
       done
   }
 
+
+  # Parse command line call arguments
   cli () {
       while test $# -gt 0; do
           case "${1}" in
@@ -187,6 +269,15 @@ to defer evaluation at runtime.
                   fi
                   shift
                   ;;
+              -p|--pick|-p=*|--pick=*)
+                  if [ ! "${1#*=}" = "${1}" ]; then
+                      picked="$(echo "$1" | cut -d "=" -f 2)"
+                  else
+                      shift
+                      picked="${1}"
+                  fi
+                  shift
+                  ;;
               ,*)
                   clean_exit 2 "${usage}"
                   ;;
@@ -194,18 +285,18 @@ to defer evaluation at runtime.
       done
   }
 
+  # Main Entry point
   main () {
       set_vars
       cli "$@"
       load_custom_config
       # shellcheck disable=SC2086
       check_dependencies $deps
-      if ${execute}; then {
+      pick_from_list
+      if ${execute}; then
           executer
-      }
-      else {
+      else
           informer
-      }
       fi
       clean_exit
   }

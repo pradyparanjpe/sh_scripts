@@ -61,7 +61,7 @@ the interpreter exits.
 #+begin_src sh :shebang #!/usr/bin/env sh
   # -*- coding: utf-8; mode: shell-script; -*-
   #
-  # Copyright 2020-2023 Pradyumna Paranjape
+  # Copyright 2020-2024 Pradyumna Paranjape
   # This file is part of Prady_sh_scripts.
   #
   # Prady_sh_scripts is free software: you can redistribute it and/or modify
@@ -107,7 +107,7 @@ the interpreter exits.
                   ;;
               --help)
                   # shellcheck disable=SC2059
-                   man launch_py
+                  man launch_py
                   clean_exit 0
                   ;;
               ,*)

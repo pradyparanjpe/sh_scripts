@@ -14,7 +14,12 @@ polars
 
 * DESCRIPTION
 Launch python interpreter (ipython if available) with polars already imported.
-=Polars= is =Pandas= implemented in =Rust=.
+=Polars= is =Pandas= implemented in =Rust= until it isn't.
+#+begin_warning
+This is *NOT* the python module / package by the name polars.
+This is a thin wrapper that launches python with polars already imported.
+To read about python's polars, launch this executable and run: help(pl).
+#+end_warning
 
 ** Optional Arguments:
 -h			Print command usage guide and exit
@@ -40,7 +45,7 @@ the interpreter exits.
 #+begin_src sh :shebang #!/usr/bin/env sh
   # -*- coding: utf-8; mode: shell-script -*-
   #
-  # Copyright 2020-2023 Pradyumna Paranjape
+  # Copyright 2020-2024 Pradyumna Paranjape
   # This file is part of Prady_sh_scripts.
   #
   # Prady_sh_scripts is free software: you can redistribute it and/or modify

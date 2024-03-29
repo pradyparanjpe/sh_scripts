@@ -37,7 +37,7 @@ TARGET                      TARGET to be robbed
 #+begin_src sh :shebang #!/usr/bin/env sh
   # -*- coding:utf-8 -*-
   #
-  # Copyright 2020-2023 Pradyumna Paranjape
+  # Copyright 2020-2024 Pradyumna Paranjape
   #
   # This file is part of Prady_sh_scripts.
   # Prady_sh_scripts is free software: you can redistribute it and/or modify
@@ -63,7 +63,7 @@ TARGET                      TARGET to be robbed
       robber="$(logname)"
       syndicate=
       recurse=false
-      verbose=false
+      verbose=
       usage="
       usage:
       ${0} -h
@@ -80,7 +80,8 @@ TARGET                      TARGET to be robbed
       --help\t\t\tprint this message and exit
       -R\t\t\t\tapply recursive
       -v\t\t\t\tverbose outout
-      -u|--user ROBBER\t\tgive ownership to ROBBER [default: ${robber}]
+      -u|--user ROBBER\t\tgive ownership to ROBBER \
+  [default: $(ansi_str r)${robber}$(ansi_dod)]
       -g|--group SYNDICATE\tgroup ownership [default: ROBBER's primary]
 
       Positional Argument
@@ -112,24 +113,30 @@ TARGET                      TARGET to be robbed
                   ;;
               -R)
                   recurse=true
-                  ${verbose} && printf "[verbose] set recursive\n"
+                  if [ -n "${verbose}" ]; then
+                      printf "%s set recursive\n" "${verbose}"
+                  fi
                   shift 1
                   ;;
               -v)
-                  verbose=true
-                  ${verbose} && printf "[verbose] set verbose\n"
+                  verbose="$(ansi_str b)[verbose]$(ansi_dod)"
+                  printf "%s set verbose\n" "${verbose}"
                   shift 1
                   ;;
               -u|--user)
                   shift 1
                   robber="$1"
-                  ${verbose} && printf "[verbose] %s is robber\n" "$robber"
+                  if [ -n "${verbose}" ]; then
+                      printf "%s %s is robber\n" "${verbose}" "${robber}"
+                  fi
                   shift 1
                   ;;
               -g|--group)
                   shift 1
                   syndicate="$1"
-                  ${verbose} && printf "[verbose] %s is syndicate\n" "$syndicate"
+                  if [ -n "${verbose}" ]; then
+                      printf "%s %s is syndicate\n" "${verbose}" "${syndicate}"
+                  fi
                   shift 1
                   ;;
               ,*)
@@ -148,17 +155,19 @@ TARGET                      TARGET to be robbed
   }
 
   sanity_check () {
+      _error="$(ansi_str r)[ERROR]$(ansi_dod)"
       if [ -z "${target}" ]; then
-          clean_exit 1 "{usage}"
+          clean_exit 1 "${usage}"
       fi
 
       if [ ! -e "${target}" ]; then
-          clean_exit 127 "[ERROR] Confirm that ${target} exists."
+          clean_exit 127 "${_error} Confirm that ${target} exists."
       fi
 
       if ! id -u "${robber}" >> /dev/null; then
-          clean_exit 127 "[ERROR] Confirm that the ${robber} exists."
+          clean_exit 127 "${_error} Confirm that the ${robber} exists."
       fi
+      unset _error
   }
 
 
@@ -167,10 +176,10 @@ TARGET                      TARGET to be robbed
       if ${recurse}; then
           cli="${cli} -R"
       fi
-      if ${verbose}; then
+      if [ -n "${verbose}" ]; then
           cli="${cli} -v"
-          printf "[verbose] Snatching ownership of %s to %s:%s\n" \
-                 "${target}" "${robber}" "${syndicate}"
+          printf "%s Snatching ownership of %s to %s:%s\n" \
+                 "${verbose}" "${target}" "${robber}" "${syndicate}"
           printf "executing\n%s %s" "$cli" "$target"
       fi
       sudo su -c "${cli} ${target}"

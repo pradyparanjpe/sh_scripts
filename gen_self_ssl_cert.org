@@ -39,7 +39,7 @@ SSL_ROOT                    Root for keys [ default: =${PWD}= ]
 #+begin_src sh :shebang #!/usr/bin/env sh
   # -*- coding: utf-8; mode: shell-script; -*-
   #
-  # Copyright 2020-2023 Pradyumna Paranjape
+  # Copyright 2020-2024 Pradyumna Paranjape
   #
   # This file is part of Prady_sh_scripts.
   # Prady_sh_scripts is free software: you can redistribute it and/or modify
@@ -60,7 +60,7 @@ SSL_ROOT                    Root for keys [ default: =${PWD}= ]
   # retreive, display and/or set current time
 
   # shellcheck disable=SC1091
-  . "$(dirname "${0}")/common.sh" || exit 127
+  . "$(dirname "${0}")/../lib/common" || exit 127
 
   set_vars() {
       ssl_root="$(realpath ./)"
@@ -82,13 +82,15 @@ SSL_ROOT                    Root for keys [ default: =${PWD}= ]
       -h\t\t\t\tPrint usage message and exit
       --help\t\t\tPrint this help message and exit
       -t|--template\t\tWrite configuration file template and exit.
-      -k KEY|--key KEY\t\tKey base [default: \033[0;32;40m${keyname}\033[m]
+      -k KEY|--key KEY\t\tKey \
+  base [default: $(ansi_str 'g' 'k')${keyname}$(ansi_dod)
       -c CONF|--conf CONF\t\tConfiguration file path [default: SSL_ROOT/KEY.conf]
       -y YEARS|--years YEARS\tValidity in years [default: ${validity}]
 
 
   Optional Positional Argument:
-      SSL_ROOT\t\t\tRoot for keys [default: \033[0;32;40m${ssl_root}\033[m]"
+      SSL_ROOT\t\t\tRoot for keys \
+  [default: $(ansi_str 'g' 'k')${ssl_root}$(ansi_dod)]"
       load_default_config || true
   }
 

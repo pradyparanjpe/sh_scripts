@@ -14,6 +14,11 @@ numpy
 
 * DESCRIPTION
 Launch python interpreter (ipython if available) with numpy already imported.
+#+begin_warning
+This is *NOT* the python module / package by the name numpy.
+This is a thin wrapper that launches python with numpy already imported.
+To read about python's numpy, launch this executable and run: help(np).
+#+end_warning
 
 ** Optional Arguments:
 -h			Print command usage guide and exit
@@ -38,7 +43,7 @@ the interpreter exits.
 #+begin_src sh :shebang #!/usr/bin/env sh
   # -*- coding: utf-8; mode: shell-script -*-
   #
-  # Copyright 2020-2023 Pradyumna Paranjape
+  # Copyright 2020-2024 Pradyumna Paranjape
   # This file is part of Prady_sh_scripts.
   #
   # Prady_sh_scripts is free software: you can redistribute it and/or modify
