@@ -55,8 +55,7 @@ A temporary file is used as *PYTHONSTARTUP*. It is removed after
 the interpreter exits.
 
 * SEE ALSO
-- numpy
-- pandas
+- py_mod_call
 
 #+begin_src sh :shebang #!/usr/bin/env sh
   # -*- coding: utf-8; mode: shell-script; -*-

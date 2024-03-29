@@ -10,7 +10,6 @@ Common imports made by prady-sh-scripts
 Functions common to all prady-sh-scripts.
 Load variables from default config location.
 
-** Header
 #+begin_src sh :shebang #!/usr/bin/env sh
   # -*- coding: utf-8; mode: shell-script; -*-
   #
@@ -36,6 +35,10 @@ Load variables from default config location.
 #+end_src
 
 ** Clean exits
+Clean variables and exit.
+Call =unset_vars= which the script must define.
+Send error message if any to STDERR.
+Exit with error-code.
 #+begin_src sh :shebang #!/usr/bin/env sh
   # Clean and exit
   #
@@ -64,6 +67,7 @@ Load variables from default config location.
 #+end_src
 
 ** Check dependencies
+Check if =any= or =each= of the listed dependencies are callable (~check_one~ and ~check_dependencies~ respectively).
 #+begin_src sh :shebang #!/usr/bin/env sh
   # Check if ay least one of the dependencies is executable.
   #
@@ -89,7 +93,9 @@ Load variables from default config location.
   }
   #+end_src
 
-** POSIX pick
+** POSIX slice
+Get a slice of words from string.
+Words are split using the =IFS=.
 #+begin_src sh :shebang #!/usr/bin/env sh
   # Pick slice of words from string by index range
   #
@@ -134,6 +140,8 @@ Load variables from default config location.
 #+end_src
 
 ** String replace in POSIX
+Replace a sub-string of string.
+This is otherwise achieved using /bashism/: ~"${string/from/to}"~.
 #+begin_src sh :shebang #!/usr/bin/env sh
   # Replace substring (POSIX code)
   #
@@ -164,7 +172,7 @@ Load variables from default config location.
 #+end_src
 
 ** Load configuration
-Look for default locations.
+Look at default location (=${XDG_CONFIG_HOME:-${HOME}/.config}/sh_scripts/config.sh=) for configuration.
 #+begin_src sh :shebang #!/usr/bin/env sh
   # load default settings from XDG_CONFIG_HOME/sh_scripts/config.sh
   load_default_config() {
@@ -217,13 +225,7 @@ Look for default locations.
       unset o_ifs
 
       # unset
-      unset var_before
-      unset var_after
-      unset var_default
-      unset var
-      unset new_vars
-      unset script_vars
-      unset prefix
+      unset var_before var_after var_default var new_vars script_vars prefix
   }
 #+end_src
 

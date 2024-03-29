@@ -4,7 +4,7 @@
 #+MAN_CLASS_OPTIONS: :section-id 7
 
 * NAME
-~mod_call~ function is used by ~numpy~, ~pandas~, ~launch_py~
+~mod_call~ function is used by ~numpy~, ~pandas~, ~launch_py~, ~polars~, ~networkx~.
 
 * DESCRIPTION
 Common function available for import to launch python with pre-loaded modules.
@@ -13,6 +13,8 @@ Common function available for import to launch python with pre-loaded modules.
 - numpy
 - pandas
 - launch_py
+- netowrkx
+- polars
 
 
 #+begin_src sh :shebang #!/usr/bin/env sh
