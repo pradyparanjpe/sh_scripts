@@ -78,7 +78,7 @@ Check if =any= or =each= of the listed dependencies are callable (~check_one~ an
               return
           fi
       done
-      clean_exit 127 "none of [$*] found"
+      clean_exit 127 "None of [$*] found (at least one is needed)."
   }
 
   # Check if ay least each of the dependencies is executable.
@@ -87,7 +87,7 @@ Check if =any= or =each= of the listed dependencies are callable (~check_one~ an
   check_dependencies() {
       for dep in "$@"; do
           if ! command -v "${dep}" >/dev/null 2>&1; then
-              clean_exit 127 "'${dep}' not found"
+              clean_exit 127 "DEPENDENCY: '${dep}' not found"
           fi
       done
   }
@@ -175,14 +175,16 @@ This is otherwise achieved using /bashism/: ~"${string/from/to}"~.
 Look at default location (=${XDG_CONFIG_HOME:-${HOME}/.config}/sh_scripts/config.sh=) for configuration.
 #+begin_src sh :shebang #!/usr/bin/env sh
   # load default settings from XDG_CONFIG_HOME/sh_scripts/config.sh
+  #
+  # @param $1 custom configuration (Optional)
   load_default_config() {
       var_before="$(mktemp)"
 
       # We set $var_before before assigning values to var_before, var_after, etc.
       set > "${var_before}"
       # shellcheck disable=SC1091
-      if [ -f "${XDG_CONFIG_HOME:-${HOME}/.config}/sh_scripts/config.sh" ]; then
-          . "${XDG_CONFIG_HOME:-${HOME}/.config}/sh_scripts/config.sh" || return
+      if [ -f "${1:-${XDG_CONFIG_HOME:-${HOME}/.config}/sh_scripts/config.sh}" ]; then
+          . "${1:-${XDG_CONFIG_HOME:-${HOME}/.config}/sh_scripts/config.sh}" || return
       else
           rm -f "${var_before}"
           return

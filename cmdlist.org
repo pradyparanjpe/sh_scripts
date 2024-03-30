@@ -153,17 +153,6 @@ Following value-types are accepted:
 
 
   # Unset script variables
-  load_custom_config () {
-      if [ -n "${config_file}" ]; then
-          # shellcheck disable=1090
-          . "${config_file}"
-      else
-          load_default_config || true
-      fi
-  }
-
-
-  # Unset script variables
   unset_vars () {
       unset denial
       for cmd in $all_cmds; do
@@ -289,7 +278,7 @@ Following value-types are accepted:
   main () {
       set_vars
       cli "$@"
-      load_custom_config
+      load_default_config "${config_file}" || true
       # shellcheck disable=SC2086
       check_dependencies $deps
       pick_from_list

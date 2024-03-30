@@ -1,4 +1,4 @@
-image: iquiw/alpine-emacs
+image: pradyparanjpe/alpine-emacs:29.3
 
 stages:
 - docs
