@@ -13,9 +13,14 @@ update_date.sh --help
 update_date.sh [Optional Arguments ...] [SOURCE]
 
 * DESCRIPTION
-Retreive current date and optionally, set current date.
-Further, super-user privilege is requested to set time.
-This is especially useful from behind a proxy server.
+Retrieve current date and optionally set system date.
+Attempts timedatectl (NTP sync/status) first unless skipped,
+then falls back to manual retrieval, sequentially preferring
+- Indian NTP sources (CSIR-NPL / in.pool.ntp.org)
+- Linux (pool.ntp.org / kernel.org)
+- GNU (gnu.org)
+
+Falls back to HTTP Date headers via curl when UDP 123 is unavailable (e.g. proxy).
 
 * Optional Arguments
 -h                          Print usage message and exit
@@ -28,15 +33,17 @@ This is especially useful from behind a proxy server.
 
 -m TIME|--manual TIME       Pass TIME manually
 
+-n|--no-timedatectl         Skip timedatectl and use manual NTP/HTTP sync
+
 
 Optional Positional Argument:
 
-SOURCE                      source domain [default: [[https://gnu.org]] ]
+SOURCE                      NTP server or HTTP host [default: time.nplindia.org]
 
 #+begin_src sh :shebang #!/usr/bin/env sh
   # -*- coding: utf-8; mode: shell-script; -*-
   #
-  # Copyright 2020-2024 Pradyumna Paranjape
+  # Copyright 2020-2026 Pradyumna Paranjape
   #
   # This file is part of Prady_sh_scripts.
   # Prady_sh_scripts is free software: you can redistribute it and/or modify
@@ -54,7 +61,7 @@ SOURCE                      source domain [default: [[https://gnu.org]] ]
   #
   # Files in this project contain regular utilities and aliases for linux (fc34)
 
-  # retreive, display and/or set current time
+  # retrieve, display and/or set current time
 
   # shellcheck disable=SC1091
   . "$(dirname "${0}")/../lib/common" || exit 127
@@ -62,7 +69,11 @@ SOURCE                      source domain [default: [[https://gnu.org]] ]
   set_vars() {
       set_time=
       current_time=
-      source="gnu.org"
+      skip_timedatectl=false
+      source_mode="auto"
+      source="time.nplindia.org"
+      # Priority order: 1) Indian origin, 2) Linux-related, 3) GNU-related
+      default_sources="time.nplindia.org time.nplindia.in in.pool.ntp.org pool.ntp.org www.kernel.org gnu.org"
       usage="usage:
       ${0} -h
       ${0} --help
@@ -70,20 +81,23 @@ SOURCE                      source domain [default: [[https://gnu.org]] ]
       help_msg="${usage}
 
   DESCRIPTION:
-      Retreive current date and optionally, set current date.
-      Requests $(ansi_str 'r')super-user$(ansi_dod) privilege to set time.
-      This is especially useful from behind a proxy server.
+      Retrieve current date and optionally set system date.
+      Attempts timedatectl (NTP sync/status) first unless skipped, then falls
+      back to manual retrieval preferring Indian NTP sources ($(ansi_str 'g')CSIR-NPL$(ansi_dod) /
+      $(ansi_str 'c')in.pool.ntp.org$(ansi_dod)), then $(ansi_str 'g')Linux$(ansi_dod) ($(ansi_str 'c')pool.ntp.org$(ansi_dod) / $(ansi_str 'c')kernel.org$(ansi_dod)), then $(ansi_str 'g')GNU$(ansi_dod)
+      ($(ansi_str 'c')gnu.org$(ansi_dod)). Falls back to HTTP Date headers via curl when UDP 123 is
+      unavailable (e.g. proxy).
 
   Optional Arguments:
-      -h\t\t\t\tPrint usage message and exit
-      --help\t\t\tPrint this help message and exit
-      -s|--set-time\t\tSet time [default: offer interactively]
-      -g|--get-time\t\tGet time (don't offer to set time)
-      -m TIME|--manual TIME\tPass TIME manually
-
+      -h                  Print usage message and exit
+      --help              Print this help message and exit
+      -s|--set-time       Set time [default: offer interactively]
+      -g|--get-time       Get time (don't offer to set time)
+      -m|--manual TIME    Pass TIME manually
+      -n|--no-timedatectl Skip timedatectl and use manual NTP/HTTP sync
 
   Optional Positional Argument:
-      SOURCE\t\t\tsource domain [default: $(ansi_str 'g')${source}$(ansi_dod)]"
+      SOURCE              NTP server or HTTP host [default: $(ansi_str 'g')auto (NPL India first)$(ansi_dod)]"
       load_default_config || true
   }
 
@@ -91,21 +105,104 @@ SOURCE                      source domain [default: [[https://gnu.org]] ]
       unset help_msg
       unset usage
       unset source
+      unset source_mode
+      unset default_sources
+      unset skip_timedatectl
       unset current_time
       unset set_time
   }
 
-  get_time() {
-      current_time="$(curl -H 'Cache-Control:no-cache' -sI "${source}" | \
-                      grep '^Date:' | cut -d' ' -f3-6)Z"
-      if [ "${current_time}" = "Z" ]; then
-          clean_exit 1 "Date couldn't be retreived, \
-  check the domain $(ansi_str 'r')\033[3m${source}$(ansi_dod)"
+  try_timedatectl() {
+      command -v timedatectl >/dev/null 2>&1 || return 1
+
+      if [ "${set_time}" = "true" ]; then
+          if [ "$(id -u)" -eq 0 ]; then
+              timedatectl set-ntp true >/dev/null 2>&1 || return 1
+          else
+              sudo -n timedatectl set-ntp true >/dev/null 2>&1 || return 1
+          fi
       fi
+
+      status="$(timedatectl show --property=NTPSynchronized --value 2>/dev/null || true)"
+      if [ "${status}" = "yes" ]; then
+          source="timedatectl"
+          current_time="$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+          return 0
+      fi
+
+      return 1
   }
 
-  cli () {
-      while test $# -gt 0; do
+  query_ntp_once() {
+      host="${1}"
+      command -v sntp >/dev/null 2>&1 || return 1
+
+      # Pass -K /dev/null to silence KoD DB errors when running unprivileged.
+      line="$(sntp -t 3 -K /dev/null "${host}" 2>/dev/null | awk '/\+\/-/ { print; exit }')"
+      [ -n "${line}" ] || return 1
+
+      # Extract the signed offset (in seconds) immediately preceding "+/-".
+      offset="$(printf '%s\n' "${line}" | awk '{
+          for (i = 2; i <= NF; i++) {
+              if ($i == "+/-") {
+                  print $(i - 1)
+                  exit
+              }
+          }
+      }')"
+      [ -n "${offset}" ] || return 1
+
+      now_epoch="$(date -u +%s)"
+      target_epoch="$(awk -v now="${now_epoch}" -v off="${offset}" 'BEGIN {
+          if (off ~ /^[+-]?[0-9]+(\.[0-9]+)?$/) {
+              printf "%.0f\n", now + off
+          }
+      }')"
+      [ -n "${target_epoch}" ] || return 1
+
+      date -u -d "@${target_epoch}" '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null
+  }
+
+  query_http_date() {
+      host="${1}"
+      hdr="$(curl -fsSLI --max-time 5 -H 'Cache-Control: no-cache' "https://${host}" 2>/dev/null \
+          | tr -d '\r' \
+          | awk -F': ' 'tolower($1) == "date" { print $2; exit }')"
+      [ -n "${hdr}" ] || return 1
+      date -u -d "${hdr}" '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null
+  }
+
+  get_time() {
+      if [ "${source_mode}" = "auto" ] && [ "${skip_timedatectl}" != "true" ]; then
+          if try_timedatectl; then
+              return 0
+          fi
+      fi
+
+      if [ "${source_mode}" = "explicit" ]; then
+          candidates="${source}"
+      else
+          candidates="${default_sources}"
+      fi
+
+      for candidate in ${candidates}; do
+          if ts="$(query_ntp_once "${candidate}")"; then
+              source="${candidate}"
+              current_time="${ts}"
+              return 0
+          fi
+          if ts="$(query_http_date "${candidate}")"; then
+              source="${candidate}"
+              current_time="${ts}"
+              return 0
+          fi
+      done
+
+      clean_exit 1 "Date couldn't be retrieved; check network/proxy or $(ansi_str 'r')\033[3m${source}\033[0m$(ansi_dod)"
+  }
+
+  cli() {
+      while [ "$#" -gt 0 ]; do
           case "${1}" in
               -h)
                   clean_exit 0 "${usage}"
@@ -121,22 +218,43 @@ SOURCE                      source domain [default: [[https://gnu.org]] ]
                   set_time=true
                   shift
                   ;;
-              -m|--manually|-m=*|--manually=*)
-                  if [ ! "${1#*=}" = "${1}" ]; then
-                      current_time="$(printf "%s" "$1" | cut -d "=" -f 2)"
-                  else
-                      shift
-                      current_time="${1}"
-                  fi
+              -n|--no-timedatectl)
+                  skip_timedatectl=true
+                  shift
+                  ;;
+              -m|--manual|-m=*|--manual=*)
+                  case "${1}" in
+                      ,*=*)
+                          current_time="${1#*=}"
+                          ;;
+                      ,*)
+                          shift
+                          [ "$#" -gt 0 ] || clean_exit 1 "Missing argument for -m|--manual"
+                          current_time="${1}"
+                          ;;
+                  esac
                   shift
                   source="${USER}"
+                  source_mode="manual"
+                  ;;
+              --)
+                  shift
+                  break
+                  ;;
+              -*)
+                  clean_exit 1 "Unknown option: ${1}"
                   ;;
               ,*)
                   source="${1}"
+                  source_mode="explicit"
                   shift
                   ;;
           esac
       done
+  }
+
+  shell_quote() {
+      printf "'%s'" "$(printf '%s' "${1}" | sed "s/'/'\\\\''/g")"
   }
 
   main() {
@@ -146,27 +264,33 @@ SOURCE                      source domain [default: [[https://gnu.org]] ]
       if [ -z "${current_time}" ]; then
           get_time
       fi
+      # shellcheck disable=SC2059
       printf "$(ansi_str 'c' 'k')\033[4m%s$(ansi_dod): " "${source}"
       date -d "${current_time}"
-      if [ "${set_time}" = false ]; then
+      if [ "${source}" = "timedatectl" ] && [ "${set_time}" = "true" ]; then
+          clean_exit 0
+      fi
+      if [ "${set_time}" = "false" ]; then
           clean_exit 0
       elif [ -z "${set_time}" ]; then
           printf "Set time? [yes/NO]: "
           read -r yn
-          case "$yn" in
+          case "${yn}" in
               [Yy]*)
                   set_time=true
                   ;;
               ,*)
-                  clean_exit
+                  clean_exit 0
                   ;;
           esac
       fi
       if [ "$(id -u)" -ne 0 ]; then
-          exec sudo su -c "sh $0 -m '${current_time}' -s"
+          q_script="$(shell_quote "${0}")"
+          q_time="$(shell_quote "${current_time}")"
+          exec sudo -- sh -c "${q_script} -m ${q_time} -s"
       fi
       date --set="${current_time}"
-      clean_exit
+      clean_exit 0
   }
 
   main "$@"
