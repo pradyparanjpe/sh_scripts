@@ -1,3 +1,6 @@
+# Changes in v0.0.5
+- Fix daemonize and update_date
+
 # Changes in v0.0.4
 ## ADDITIONS
 ### CMDLIST

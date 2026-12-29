@@ -1,0 +1,96 @@
+name: CI and Release
+
+on:
+  push:
+    branches:
+      - main
+      - release
+  workflow_dispatch:
+
+env:
+  PACKAGE_VERSION: "0.0.5"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  pages:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    container:
+      image: pradyparanjpe/alpine-emacs:latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Export docs
+        run: |
+          echo "Exporting..."
+          emacs --batch --no-init-file --load publish.el --funcall export-pss
+          mkdir -p public
+          cp -r docs/. public/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: public
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  build:
+    if: github.ref == 'refs/heads/release'
+    runs-on: ubuntu-latest
+    container:
+      image: pradyparanjpe/alpine-emacs:latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install zip
+        run: apk add --no-cache zip
+
+      - name: Tangle and package
+        run: |
+          echo "Tangling..."
+          emacs --batch --no-init-file --load publish.el --funcall tangle-pss
+          zip pss.zip -r pss
+
+      - name: Upload pss.zip artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: pss-release-archive
+          path: pss.zip
+          if-no-files-found: error
+
+  release:
+    if: github.ref == 'refs/heads/release'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Download pss.zip artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: pss-release-archive
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ env.PACKAGE_VERSION }}
+          name: Release ${{ env.PACKAGE_VERSION }}
+          body_path: CHANGELOG.md
+          target_commitish: ${{ github.sha }}
+          files: pss.zip

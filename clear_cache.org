@@ -31,7 +31,7 @@ Linux system file =/proc/sys/vm/drop_caches=.
 #+begin_src sh :shebang #!/usr/bin/env sh
   # -*- coding:utf-8 -*-
   #
-  # Copyright 2020-2024 Pradyumna Paranjape
+  # Copyright 2020-2026 Pradyumna Paranjape
   #
   # This file is part of Prady_sh_scripts.
   # Prady_sh_scripts is free software: you can redistribute it and/or modify
@@ -57,7 +57,7 @@ Linux system file =/proc/sys/vm/drop_caches=.
   . "$(dirname "${0}")/../lib/common" || exit 127
 
 
-  set_vars() {
+  set_vars () {
       confirmed=
       old_b=
       old_c=
@@ -82,24 +82,18 @@ Linux system file =/proc/sys/vm/drop_caches=.
       -y|--assumeyes\tdon't prompt, assume yes to all
       -n|--assumeno\tdon't prompt, assume no to all
       "
+      local_vars="local_vars confirmed old_b old_c new_f new_b new_c yn \
+          help_msg usage"
       load_default_config || true
   }
 
 
-  unset_vars() {
-      unset confirmed
-      unset old_b
-      unset old_c
-      unset new_f
-      unset new_b
-      unset new_c
-      unset yn
-      unset help_msg
-      unset usage
+  unset_vars () {
+      unset ${local_vars}
   }
 
 
-  vst() {
+  vst () {
       val="$(vmstat -S M | sed -n 3p | sed -r 's/\W+/ /g' | cut -d " " -f 5,6,7)"
       printf "%s" "$val"
       unset val
@@ -116,7 +110,7 @@ Linux system file =/proc/sys/vm/drop_caches=.
   }
 
 
-  clear_buff() {
+  clear_buff () {
       old_b="${new_b}"
       old_c="${new_c}"
       # shellcheck disable=SC2059
@@ -155,7 +149,7 @@ Linux system file =/proc/sys/vm/drop_caches=.
   }
 
 
-  main() {
+  main () {
       check_dependencies "vmstat"
       set_vars
       cli "$@"
