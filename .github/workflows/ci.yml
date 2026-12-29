@@ -30,6 +30,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      - name: Install GNU tar
+        run: |
+          apk add --no-cache tar
+          tar --version
+
       - name: Export docs
         run: |
           echo "Exporting..."

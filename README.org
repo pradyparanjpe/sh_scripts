@@ -8,7 +8,7 @@
 Useful (according to me) shell-scripts
 
 * Documentation
-[[http://pradyparanjpe.gitlab.io/sh_scripts/index.html][pages]]
+[[http://pradyparanjpe.github.io/sh_scripts/index.html][pages]]
 
 * How to install
 ** Requirements
@@ -28,7 +28,7 @@ Try one of the following according the package-manager.
 #+END_TIP
 
 ** Linux / Unix
-- Download tangled code from [[https://gitlab.com/pradyparanjpe/sh_scripts/-/releases][here]].
+- Download tangled code from [[https://github.com/pradyparanjpe/sh_scripts/-/releases][here]].
 - Uncompress (~unzip~) to a location, ~LOC~.
   - ~LOC~ may be something of the form =~/Downloads/pss/= remember this location.
   - Make sure ~LOC/bin~ is a directory. Else, recheck ~LOC~.
